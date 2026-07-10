@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metis — Otak kedua yang tidak pernah lupa</title>
+<meta name="description" content="Metis: asisten pribadi dengan memori jangka panjang berbasis Markdown. Metode PARA + CODE, hidup di repositori Git kamu sendiri.">
+<style>
+  :root {
+    --ink: #F1EEE7;
+    --panel: #FFFFFF;
+    --panel-edge: #DDD7C9;
+    --text: #24282F;
+    --text-soft: #5C5F58;
+    --bronze: #9A6B24;
+    --bronze-soft: #C08A3E33;
+    --watermark: #24282F0D;
+    --shadow: 0 1px 2px #24282F14, 0 8px 24px #24282F0A;
+
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --font-body: system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #14171B;
+      --panel: #1C2127;
+      --panel-edge: #2B313A;
+      --text: #E8E2D4;
+      --text-soft: #9A967F;
+      --bronze: #C08A3E;
+      --bronze-soft: #C08A3E29;
+      --watermark: #E8E2D40A;
+      --shadow: 0 1px 2px #0006, 0 8px 24px #0004;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #14171B;
+    --panel: #1C2127;
+    --panel-edge: #2B313A;
+    --text: #E8E2D4;
+    --text-soft: #9A967F;
+    --bronze: #C08A3E;
+    --bronze-soft: #C08A3E29;
+    --watermark: #E8E2D40A;
+    --shadow: 0 1px 2px #0006, 0 8px 24px #0004;
+  }
+  :root[data-theme="light"] {
+    --ink: #F1EEE7;
+    --panel: #FFFFFF;
+    --panel-edge: #DDD7C9;
+    --text: #24282F;
+    --text-soft: #5C5F58;
+    --bronze: #9A6B24;
+    --bronze-soft: #C08A3E33;
+    --watermark: #24282F0D;
+    --shadow: 0 1px 2px #24282F14, 0 8px 24px #24282F0A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  a { color: var(--bronze); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--bronze); outline-offset: 2px; border-radius: 2px; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--bronze);
+  }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 20px 0;
+  }
+  .wordmark { font-family: var(--font-mono); font-size: 0.9rem; color: var(--text); }
+  .wordmark b { color: var(--bronze); font-weight: 600; }
+  nav { display: flex; align-items: center; gap: 22px; }
+  nav a { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-soft); }
+  nav a:hover { color: var(--bronze); text-decoration: none; }
+  #themeToggle {
+    background: none; border: 1px solid var(--panel-edge); color: var(--text-soft);
+    font-family: var(--font-mono); font-size: 0.72rem; padding: 5px 10px;
+    border-radius: 999px; cursor: pointer;
+  }
+  #themeToggle:hover { color: var(--bronze); border-color: var(--bronze); }
+  @media (max-width: 620px) { nav a.navlink { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; padding: 88px 0 104px; overflow: hidden; }
+  .hero .watermark {
+    position: absolute; top: 50%; right: -0.5rem; transform: translateY(-50%);
+    font-family: var(--font-display);
+    font-size: clamp(9rem, 26vw, 21rem);
+    line-height: 1; color: var(--watermark);
+    letter-spacing: -0.04em; user-select: none; pointer-events: none;
+    white-space: nowrap;
+  }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: center; }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } .hero { padding: 56px 0 72px; } }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.5rem, 5.4vw, 3.9rem);
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    margin: 20px 0 22px;
+  }
+  h1 em { font-style: italic; color: var(--bronze); }
+  .hero p.lede { max-width: 34rem; color: var(--text-soft); font-size: 1.08rem; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+
+  .btn {
+    display: inline-block; font-family: var(--font-mono); font-size: 0.82rem;
+    padding: 12px 22px; border-radius: 4px; border: 1px solid var(--bronze);
+    cursor: pointer; transition: transform 120ms ease, background 120ms ease;
+  }
+  .btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .btn-solid { background: var(--bronze); color: var(--ink); font-weight: 600; }
+  .btn-solid:hover { filter: brightness(1.07); }
+  .btn-ghost { color: var(--bronze); background: transparent; }
+  .btn-ghost:hover { background: var(--bronze-soft); }
+
+  /* staggered reveal */
+  .rise { animation: rise 640ms cubic-bezier(.2,.7,.2,1) both; }
+  .rise.d1 { animation-delay: 90ms; } .rise.d2 { animation-delay: 180ms; }
+  .rise.d3 { animation-delay: 280ms; } .rise.d4 { animation-delay: 400ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* hero note card */
+  .notecard {
+    background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 8px;
+    box-shadow: var(--shadow); overflow: hidden;
+    font-family: var(--font-mono); font-size: 0.8rem;
+    transform: rotate(1.2deg);
+  }
+  .notecard .bar {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 9px 14px; border-bottom: 1px solid var(--panel-edge);
+    color: var(--text-soft); font-size: 0.72rem;
+  }
+  .notecard .bar .dot { color: var(--bronze); }
+  .notecard pre { padding: 16px 18px; overflow-x: auto; line-height: 1.7; color: var(--text); }
+  .notecard .fm { color: var(--text-soft); }
+  .notecard .hd { color: var(--bronze); font-weight: 600; }
+
+  /* ---------- sections ---------- */
+  section { padding: 84px 0; border-top: 1px solid var(--panel-edge); }
+  h2 {
+    font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(1.7rem, 3.2vw, 2.3rem); line-height: 1.15;
+    letter-spacing: -0.01em; text-wrap: balance; margin: 14px 0 10px;
+  }
+  .section-lede { color: var(--text-soft); max-width: 38rem; margin-bottom: 44px; }
+
+  /* CODE steps — a real sequence */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
+  @media (max-width: 860px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+  .step { counter-increment: step; padding-top: 18px; border-top: 2px solid var(--bronze-soft); }
+  .step::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--bronze);
+    letter-spacing: 0.12em; display: block; margin-bottom: 10px;
+  }
+  .step h3 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; margin-bottom: 6px; }
+  .step h3 span { color: var(--bronze); }
+  .step p { font-size: 0.9rem; color: var(--text-soft); }
+
+  /* PARA cards */
+  .para-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .para-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .para-grid { grid-template-columns: 1fr; } }
+  .para-card {
+    background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 8px;
+    padding: 22px 20px; box-shadow: var(--shadow);
+    transition: transform 140ms ease, border-color 140ms ease;
+  }
+  .para-card:hover { transform: translateY(-3px); border-color: var(--bronze); }
+  .para-card code { font-family: var(--font-mono); font-size: 0.75rem; color: var(--bronze); }
+  .para-card h3 { font-family: var(--font-display); font-size: 1.35rem; font-weight: 500; margin: 8px 0 6px; }
+  .para-card p { font-size: 0.9rem; color: var(--text-soft); }
+
+  /* ---------- app ---------- */
+  #app { scroll-margin-top: 24px; }
+  .capture {
+    display: flex; gap: 10px; margin-bottom: 30px; max-width: 620px;
+  }
+  .capture input {
+    flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--panel-edge);
+    border-radius: 4px; padding: 12px 16px; color: var(--text);
+    font-family: var(--font-mono); font-size: 0.85rem;
+  }
+  .capture input::placeholder { color: var(--text-soft); }
+  .capture input:focus { outline: 2px solid var(--bronze); outline-offset: 0; border-color: var(--bronze); }
+
+  .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  @media (max-width: 980px) { .board { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .board { grid-template-columns: 1fr; } }
+  .col {
+    background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 8px;
+    padding: 14px; min-height: 180px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .col-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-soft);
+    padding-bottom: 10px; border-bottom: 1px solid var(--panel-edge);
+  }
+  .col-head .count { color: var(--bronze); font-variant-numeric: tabular-nums; }
+  .col.inbox .col-head { color: var(--bronze); }
+  .col-empty { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-soft); opacity: 0.6; padding: 8px 2px; }
+
+  .card {
+    background: var(--ink); border: 1px solid var(--panel-edge); border-radius: 6px;
+    padding: 12px 12px 10px;
+  }
+  .card .title { font-size: 0.88rem; line-height: 1.45; overflow-wrap: break-word; }
+  .card .meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-top: 10px;
+  }
+  .card time { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-soft); white-space: nowrap; }
+  .card select {
+    background: transparent; color: var(--bronze); border: 1px solid var(--panel-edge);
+    border-radius: 4px; font-family: var(--font-mono); font-size: 0.66rem;
+    padding: 3px 4px; cursor: pointer; max-width: 110px;
+  }
+  .card button.del {
+    background: none; border: none; color: var(--text-soft); font-family: var(--font-mono);
+    font-size: 0.66rem; cursor: pointer; padding: 3px 4px;
+  }
+  .card button.del:hover { color: #B4543E; }
+
+  .app-foot {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    margin-top: 26px; font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-soft);
+  }
+  .app-foot .note { flex: 1; min-width: 240px; }
+
+  /* ---------- structure ---------- */
+  .tree {
+    background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 8px;
+    box-shadow: var(--shadow); padding: 24px 26px; overflow-x: auto;
+    font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.9;
+  }
+  .tree .dir { color: var(--bronze); }
+  .tree .cm { color: var(--text-soft); }
+
+  footer {
+    border-top: 1px solid var(--panel-edge); padding: 36px 0 48px;
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-soft);
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <span class="wordmark"><b>metis</b>-jarvis</span>
+    <nav>
+      <a class="navlink" href="#cara-kerja">Cara kerja</a>
+      <a class="navlink" href="#para">PARA</a>
+      <a class="navlink" href="#app">Aplikasi</a>
+      <a class="navlink" href="https://github.com/yteksperimen01-lab/Metis-Jarvis">GitHub</a>
+      <button id="themeToggle" aria-label="Ganti tema">tema</button>
+    </nav>
+  </header>
+
+  <section class="hero" style="border-top:none">
+    <div class="watermark" aria-hidden="true">ΜΗΤΙΣ</div>
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow rise">Asisten pribadi · Second brain</p>
+        <h1 class="rise d1">Kamu berpikir.<br><em>Metis</em> mengingat.</h1>
+        <p class="lede rise d2">
+          Metis adalah asisten AI dengan memori jangka panjang yang hidup sebagai
+          file Markdown di repositori Git kamu sendiri — bukan di database milik
+          orang lain. Terstruktur dengan metode PARA, dirawat dengan alur CODE.
+        </p>
+        <div class="hero-cta rise d3">
+          <a class="btn btn-solid" href="#app">Coba papan brain</a>
+          <a class="btn btn-ghost" href="https://github.com/yteksperimen01-lab/Metis-Jarvis">Lihat repositori</a>
+        </div>
+      </div>
+      <div class="rise d4">
+        <div class="notecard" aria-label="Contoh catatan Markdown di brain">
+          <div class="bar"><span><span class="dot">●</span> brain/50-daily/2026-07-10.md</span><span>md</span></div>
+          <pre><span class="fm">---
+type: daily
+---</span>
+<span class="hd"># 2026-07-10</span>
+
+<span class="hd">## Keputusan penting</span>
+- Memori Metis hidup di repo
+  ini — milikmu sepenuhnya.
+
+<span class="hd">## Untuk diproses ke brain</span>
+- Lengkapi profil pengguna.</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cara-kerja">
+    <p class="eyebrow">Alur CODE</p>
+    <h2>Empat langkah, satu kebiasaan.</h2>
+    <p class="section-lede">
+      CODE adalah urutan yang benar-benar dijalankan Metis setiap kali informasi
+      baru masuk — bukan sekadar akronim di poster.
+    </p>
+    <div class="steps">
+      <div class="step">
+        <h3><span>C</span>apture</h3>
+        <p>Tangkap ide begitu muncul ke <code>00-inbox/</code>. Jangan pikirkan format — satu baris pun cukup.</p>
+      </div>
+      <div class="step">
+        <h3><span>O</span>rganize</h3>
+        <p>Saat review, pindahkan catatan ke folder PARA berdasarkan seberapa cepat ia bisa ditindaklanjuti.</p>
+      </div>
+      <div class="step">
+        <h3><span>D</span>istill</h3>
+        <p>Setiap kali catatan disentuh, ringkas intinya di bagian atas. Catatan makin tua, makin padat.</p>
+      </div>
+      <div class="step">
+        <h3><span>E</span>xpress</h3>
+        <p>Brain dipakai, bukan dipajang: jawaban, keputusan, dan karya lahir dari catatan yang sudah matang.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="para">
+    <p class="eyebrow">Struktur PARA</p>
+    <h2>Disimpan menurut kegunaan, bukan kategori.</h2>
+    <p class="section-lede">
+      Aturan praktisnya: letakkan catatan di tempat yang paling cepat membuatnya
+      berguna — bukan di kategori yang paling “benar”.
+    </p>
+    <div class="para-grid">
+      <div class="para-card">
+        <code>10-projects/</code>
+        <h3>Projects</h3>
+        <p>Tujuan spesifik dengan tenggat. Selesai berarti pindah ke arsip — proyek tidak abadi.</p>
+      </div>
+      <div class="para-card">
+        <code>20-areas/</code>
+        <h3>Areas</h3>
+        <p>Tanggung jawab berkelanjutan: kesehatan, keuangan, bisnis. Dirawat terus, tak pernah “selesai”.</p>
+      </div>
+      <div class="para-card">
+        <code>30-resources/</code>
+        <h3>Resources</h3>
+        <p>Topik minat dan referensi yang mungkin berguna nanti — perpustakaan pribadimu.</p>
+      </div>
+      <div class="para-card">
+        <code>40-archives/</code>
+        <h3>Archives</h3>
+        <p>Tidak aktif, tapi tidak dihapus. Penyimpanan itu murah; konteks masa lalu itu mahal.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="app">
+    <p class="eyebrow">Aplikasi</p>
+    <h2>Papan brain.</h2>
+    <p class="section-lede">
+      Tangkap catatan, lalu pindahkan ke folder PARA — persis alur yang dipakai
+      Metis di repositori. Semua tersimpan di peramban ini (localStorage) dan
+      bisa diekspor sebagai Markdown untuk dimasukkan ke <code>brain/</code>.
+    </p>
+
+    <form class="capture" id="captureForm">
+      <input id="captureInput" type="text" maxlength="200" autocomplete="off"
+             placeholder="Tangkap ide, tugas, atau tautan…" aria-label="Tangkap catatan baru">
+      <button class="btn btn-solid" type="submit">Tangkap</button>
+    </form>
+
+    <div class="board" id="board" aria-live="polite"></div>
+
+    <div class="app-foot">
+      <span class="note">Sesuai protokol Metis: catatan tidak dihapus, hanya diarsipkan —
+      hapus permanen hanya tersedia dari dalam arsip.</span>
+      <button class="btn btn-ghost" id="exportBtn" type="button">Ekspor Markdown</button>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Di dalam repositori</p>
+    <h2>Milikmu, dalam teks polos.</h2>
+    <p class="section-lede">
+      Tidak ada format tertutup dan tidak ada server: brain Metis hanyalah folder
+      berisi Markdown yang bisa dibaca editor apa pun — dan di-version-control
+      seperti kode.
+    </p>
+    <div class="tree"><pre>brain/
+├── <span class="dir">index.md</span>          <span class="cm"># peta seluruh isi brain</span>
+├── <span class="dir">core/</span>             <span class="cm"># identitas Metis, profil &amp; preferensi pengguna</span>
+├── <span class="dir">00-inbox/</span>         <span class="cm"># tangkapan mentah, belum diproses</span>
+├── <span class="dir">10-projects/</span>      <span class="cm"># tujuan + tenggat</span>
+├── <span class="dir">20-areas/</span>         <span class="cm"># tanggung jawab berkelanjutan</span>
+├── <span class="dir">30-resources/</span>     <span class="cm"># referensi &amp; topik minat</span>
+├── <span class="dir">40-archives/</span>      <span class="cm"># selesai / tidak aktif</span>
+├── <span class="dir">50-daily/</span>         <span class="cm"># catatan harian</span>
+└── <span class="dir">templates/</span>        <span class="cm"># template note · project · daily · person</span></pre></div>
+  </section>
+
+  <footer>
+    <span><b style="color:var(--bronze)">ΜΗΤΙΣ</b> — dewi kebijaksanaan, penasihat pertama Zeus.</span>
+    <span><a href="https://github.com/yteksperimen01-lab/Metis-Jarvis">github.com/yteksperimen01-lab/Metis-Jarvis</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- tema ---------- */
+  var root = document.documentElement;
+  var saved = null;
+  try { saved = localStorage.getItem("metis-theme"); } catch (e) {}
+  if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved);
+  document.getElementById("themeToggle").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" ||
+      (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    var next = dark ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("metis-theme", next); } catch (e) {}
+  });
+
+  /* ---------- papan brain ---------- */
+  var COLS = [
+    { id: "inbox",     label: "Inbox",     dir: "00-inbox/" },
+    { id: "projects",  label: "Projects",  dir: "10-projects/" },
+    { id: "areas",     label: "Areas",     dir: "20-areas/" },
+    { id: "resources", label: "Resources", dir: "30-resources/" },
+    { id: "archives",  label: "Archives",  dir: "40-archives/" }
+  ];
+  var KEY = "metis-brain";
+  var notes = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    // contoh awal saat papan masih kosong
+    var today = new Date().toISOString().slice(0, 10);
+    return [
+      { id: uid(), title: "Selamat datang — ini inbox-mu. Tangkap apa saja di kolom atas.", col: "inbox", created: today },
+      { id: uid(), title: "Bangun second brain Metis", col: "projects", created: today },
+      { id: uid(), title: "Artikel: metode PARA oleh Tiago Forte", col: "resources", created: today }
+    ];
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {}
+  }
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+  function esc(s) {
+    return s.replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var board = document.getElementById("board");
+
+  function render() {
+    board.innerHTML = "";
+    COLS.forEach(function (col) {
+      var items = notes.filter(function (n) { return n.col === col.id; });
+      var el = document.createElement("div");
+      el.className = "col " + col.id;
+      el.innerHTML =
+        '<div class="col-head"><span>' + col.label + '</span>' +
+        '<span class="count">' + items.length + "</span></div>";
+      if (!items.length) {
+        var empty = document.createElement("div");
+        empty.className = "col-empty";
+        empty.textContent = "kosong";
+        el.appendChild(empty);
+      }
+      items.forEach(function (n) { el.appendChild(cardEl(n, col)); });
+      board.appendChild(el);
+    });
+  }
+
+  function cardEl(n, col) {
+    var card = document.createElement("div");
+    card.className = "card";
+    var moveOpts = COLS.map(function (c) {
+      return '<option value="' + c.id + '"' + (c.id === n.col ? " selected" : "") + ">" +
+        (c.id === n.col ? "pindah…" : c.label) + "</option>";
+    }).join("");
+    card.innerHTML =
+      '<div class="title">' + esc(n.title) + "</div>" +
+      '<div class="meta"><time>' + n.created + "</time>" +
+      '<span><select aria-label="Pindahkan catatan">' + moveOpts + "</select>" +
+      (col.id === "archives"
+        ? ' <button class="del" type="button" aria-label="Hapus permanen">hapus</button>'
+        : "") +
+      "</span></div>";
+    card.querySelector("select").addEventListener("change", function (e) {
+      n.col = e.target.value;
+      save(); render();
+    });
+    var del = card.querySelector(".del");
+    if (del) del.addEventListener("click", function () {
+      if (confirm("Hapus permanen catatan ini dari arsip?")) {
+        notes = notes.filter(function (x) { return x.id !== n.id; });
+        save(); render();
+      }
+    });
+    return card;
+  }
+
+  document.getElementById("captureForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var input = document.getElementById("captureInput");
+    var title = input.value.trim();
+    if (!title) return;
+    notes.unshift({ id: uid(), title: title, col: "inbox", created: new Date().toISOString().slice(0, 10) });
+    input.value = "";
+    save(); render();
+    input.focus();
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", function () {
+    var today = new Date().toISOString().slice(0, 10);
+    var md = "---\ntitle: Papan Brain Metis\nexported: " + today + "\n---\n\n# Papan Brain Metis\n";
+    COLS.forEach(function (col) {
+      var items = notes.filter(function (n) { return n.col === col.id; });
+      md += "\n## " + col.dir + "\n\n";
+      md += items.length
+        ? items.map(function (n) { return "- (" + n.created + ") " + n.title; }).join("\n") + "\n"
+        : "*(kosong)*\n";
+    });
+    var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "metis-brain-" + today + ".md";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
